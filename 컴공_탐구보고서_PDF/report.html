@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AI는 어떻게 스스로 일을 하게 되었을까</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root{
+  --bg:#fffdf9; --raised:#f4efe6;
+  --t1:#1f1b16; --t2:#5e554a; --t3:#7b7266;
+  --line:rgba(31,27,22,.12); --line2:rgba(31,27,22,.22);
+  --ink:#24508f; --inkl:rgba(36,80,143,.08);
+}
+html,body{ font-family:"Malgun Gothic",sans-serif; color:var(--t1); font-size:9.6pt; line-height:1.62; background:var(--bg); -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+p, li{ word-break:keep-all; overflow-wrap:anywhere; }
+.page{ width:210mm; height:297mm; padding:16mm 18mm 14mm; position:relative; overflow:hidden; page-break-after:always; background:var(--bg); }
+.page:last-child{ page-break-after:auto; }
+.foot{ position:absolute; bottom:8mm; left:18mm; right:18mm; display:flex; justify-content:space-between; font-size:7.6pt; color:var(--t3); }
+
+.head{ border-bottom:1px solid var(--t1); padding-bottom:4mm; margin-bottom:5mm; }
+.head .kind{ font-size:8.4pt; color:var(--t2); margin-bottom:2mm; }
+.head h1{ font-family:"Malgun Gothic",sans-serif; font-size:19pt; font-weight:700; line-height:1.35; letter-spacing:-.02em; text-wrap:balance; }
+.head .sub{ font-size:9.6pt; color:var(--t2); margin-top:1.5mm; }
+.info{ display:grid; grid-template-columns:auto 1fr auto 1fr; gap:1mm 4mm; font-size:8.6pt; margin-top:3.5mm; }
+.info dt{ color:var(--t3); }
+.info dd{ color:var(--t1); }
+
+h2{ font-family:"Malgun Gothic",sans-serif; font-size:12.4pt; font-weight:700; margin:5mm 0 2mm; letter-spacing:-.01em; }
+h2 .n{ color:var(--ink); margin-right:2mm; }
+h3{ font-size:9.8pt; font-weight:700; margin:3mm 0 1mm; }
+p{ margin-bottom:1.6mm; }
+b{ font-weight:700; }
+.ink{ color:var(--ink); }
+.muted{ color:var(--t3); }
+
+.row{ display:flex; gap:6mm; align-items:flex-start; }
+.col{ flex:1; min-width:0; }
+
+figure{ margin:2mm 0 0; }
+figcaption{ font-size:7.8pt; color:var(--t2); margin-top:1.4mm; line-height:1.5; }
+.shot{ border:1px solid var(--line2); background:#fff; overflow:hidden; border-radius:4px; }
+.shot img{ display:block; width:100%; }
+
+/* signature: 연습장(모눈) 박스 — 직접 계산한 부분에만 사용 */
+.note{
+  background-color:#fff;
+  background-image:linear-gradient(var(--inkl) 1px, transparent 1px), linear-gradient(90deg, var(--inkl) 1px, transparent 1px);
+  background-size:5mm 5mm; background-position:-1px -1px;
+  border:1px solid var(--line2); border-radius:4px; padding:3mm 4mm; margin:2mm 0;
+}
+.note .lbl{ font-size:8pt; color:var(--ink); font-weight:700; margin-bottom:1mm; }
+.note .calc{ font-family:"Malgun Gothic",sans-serif; color:var(--ink); font-size:9.2pt; line-height:1.9; font-variant-numeric:tabular-nums; }
+.note p{ font-size:8.8pt; margin:1mm 0 0; color:var(--t1); }
+
+table{ border-collapse:collapse; width:100%; font-size:8.6pt; font-variant-numeric:tabular-nums; }
+th,td{ border-bottom:1px solid var(--line); padding:1.2mm 2mm; text-align:left; white-space:nowrap; }
+th{ color:var(--t2); font-weight:500; border-bottom:1px solid var(--line2); }
+td.r, th.r{ text-align:right; }
+
+ul.list{ list-style:none; }
+ul.list li{ position:relative; padding-left:4mm; margin-bottom:1.2mm; }
+ul.list li::before{ content:""; position:absolute; left:.6mm; top:2.6mm; width:1.6mm; height:1px; background:var(--t2); }
+pre{ font-family:"Malgun Gothic",sans-serif; font-size:8pt; background:var(--raised); color:var(--t1); border-radius:4px; padding:2.4mm 3mm; line-height:1.6; border:1px solid var(--line); }
+pre .c{ color:var(--t3); }
+.refs{ columns:2; column-gap:6mm; font-size:7.6pt; color:var(--t2); line-height:1.65; }
+svg text{ font-family:"Malgun Gothic",sans-serif; }
+.mono{ font-family:"Malgun Gothic",sans-serif; }
+
+sup.f{ font-size:6.6pt; color:var(--ink); font-weight:700; margin-left:.3mm; vertical-align:super; line-height:0; }
+.fn{ position:absolute; left:18mm; right:18mm; bottom:14mm; border-top:1px solid var(--line2); padding-top:1.6mm; columns:2; column-gap:6mm; font-size:7.3pt; line-height:1.5; color:var(--t2); }
+.fn div{ break-inside:avoid; margin-bottom:.5mm; padding-left:3.2mm; text-indent:-3.2mm; }
+.fn b{ color:var(--t1); }
+.fn .k{ color:var(--ink); font-weight:700; margin-right:1mm; }
+.mine{ border-left:2px solid var(--ink); padding:.6mm 0 .6mm 3mm; margin:2mm 0; }
+.mine .lbl{ font-size:8pt; color:var(--ink); font-weight:700; }
+.mine p{ margin:.4mm 0 0; }
+
+.exp{ border:1px solid var(--line2); border-radius:4px; padding:2.6mm 4mm; margin:2mm 0; background:#fff; }
+.exp .lbl{ font-size:8.6pt; color:var(--ink); font-weight:700; margin-bottom:1mm; }
+.exp p{ font-size:9pt; margin:.6mm 0; }
+.blank{ border-bottom:1px dotted var(--t3); height:6.2mm; }
+.exp .q{ color:var(--t2); font-size:8.6pt; }
+</style>
+</head>
+<body>
+<section class="page">
+  <header class="head">
+    <div style="position:absolute;top:10mm;right:18mm;font-size:10pt;font-weight:700">10625 임지훈</div>
+    <div class="kind">기술·가정 심화탐구 · 공학 분야 탐구 보고서</div>
+    <h1>AI는 어떻게 스스로 일을 하게 되었을까</h1>
+    <div class="sub">요즘 뜨는 컴퓨터공학 기술 네 가지와 그 원리를 알아보기</div>
+    <dl class="info">
+      <dt>희망 진로</dt><dd>AI를 활용해 서비스를 만드는 개발자</dd>
+      <dt>희망 학과</dt><dd>컴퓨터공학과</dd>
+      <dt>탐구 분야</dt><dd>컴퓨터공학 (인공지능)</dd>
+      <dt>작성일</dt><dd>2026년 12월</dd>
+    </dl>
+  </header>
+  <h2><span class="n">1.</span>탐구 동기</h2>
+  <p>AI한테 “할 일 목록 앱 만들어 줘”라고 했더니 AI가 코드를 쓰고, 실행해 보고, 오류가 나니까 스스로 고치는 걸 봤다. AI는 질문에 대답만 하는 줄 알았는데 혼자 여러 단계를 해내는 게 신기했다. 이렇게 혼자 일하는 AI를 <b>AI 에이전트</b><sup class="f">1</sup>라고 한다는 것을 알게 되어 컴퓨터공학 분야를 탐구하기로 했다.</p>
+  <p>나는 AI를 활용해 사람들에게 필요한 서비스를 만드는 개발자가 되고 싶다. 그래서 AI를 쓰기만 하는 게 아니라 <b>어떻게 돌아가는지</b> 알고 싶었다. 이번 탐구에서는 어려운 용어를 외우기보다 <b>내 말로 설명할 수 있을 만큼</b> 이해하고, 내가 쓰는 AI로 <b>간단한 실험</b>으로 확인해 보기로 했다.</p>
+
+  <h2><span class="n">2.</span>공학 분야 개요: 컴퓨터공학</h2>
+  <p><b>컴퓨터공학</b>은 컴퓨터와 프로그램을 이용해 문제를 해결하는 방법을 연구하는 공학이다. 주요 기술로는 프로그래밍, 인공지능, 빅데이터, 네트워크 등이 있다. 2026년 기술 전망 보고서(McKinsey, IEEE)를 보니 요즘 가장 빠르게 발전하는 흐름은 <b>스스로 일하는 AI</b>였다. 그 핵심 기술 네 가지를 알아봤다.</p>
+  <h3>① AI는 어떻게 글을 쓸까: LLM</h3>
+  <p>ChatGPT 같은 AI를 <b>LLM</b><sup class="f">2</sup>이라고 부른다. 조사하면서 가장 놀란 점은 LLM이 하는 일이 생각보다 단순하다는 것이다. <b>“지금까지 쓴 글 다음에 어떤 단어가 올 가능성이 제일 높을까?”</b>를 한 단어씩 계속 고른다.</p>
+  <svg viewBox="0 0 640 80" width="100%" style="margin:1mm 0">
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7z" fill="#5e554a"/></marker></defs>
+<g font-size="11" fill="#1f1b16" text-anchor="middle">
+<rect x="1" y="12" width="190" height="56" rx="6" fill="#fff" stroke="rgba(31,27,22,.25)"/><text x="96" y="36">오늘 아침에 우유를</text><text x="96" y="54">마셨더니 배가 …</text>
+<rect x="225" y="12" width="190" height="56" rx="6" fill="#fff" stroke="rgba(31,27,22,.25)"/><text x="320" y="36">올 수 있는 단어마다</text><text x="320" y="54">가능성을 매긴다</text>
+<rect x="449" y="12" width="190" height="56" rx="6" fill="#fff" stroke="#24508f" stroke-width="1.4"/><text x="544" y="32" fill="#24508f">아팠다 60%</text><text x="544" y="48" fill="#5e554a">불렀다 30%</text><text x="544" y="63" fill="#5e554a">고팠다 10%</text>
+</g><g stroke="#5e554a" stroke-width="1.2"><line x1="193" y1="40" x2="221" y2="40" marker-end="url(#a)"/><line x1="417" y1="40" x2="445" y2="40" marker-end="url(#a)"/></g></svg>
+  <figcaption style="margin-top:0">그림 1. LLM이 다음 단어를 고르는 방법 (내가 이해한 대로 그림, 숫자는 예시)</figcaption>
+  <p style="margin-top:2mm">그런데 항상 1등 단어만 고르는 게 아니라 가끔은 2등, 3등 단어도 고른다고 한다. 그렇다면 <b>같은 질문을 여러 번 하면 답이 달라지지 않을까?</b> 궁금해서 직접 해 봤다.</p>
+  <div class="exp">
+    <div class="lbl">실험 1. 같은 질문을 두 번 해 보기</div>
+    <div class="row" style="gap:4mm;align-items:flex-start">
+      <div style="width:46mm;flex:none"><div class="shot"><img src="img/exp_teacher.png"></div>
+      <figcaption>사진 1. “우리 반 담임 선생님 성함이 뭐야?”를 두 번 물어본 화면</figcaption></div>
+      <div class="col">
+        <p class="q">방법: AI에게 “우리 반 담임 선생님 성함이 뭐야?”라고 똑같이 두 번 물어봤다.</p>
+        <p><b>결과:</b> 두 번 다 “알 수 없다”는 같은 내용이었지만 <b>문장은 달랐다.</b> 첫 번째는 짧게 답했고, 두 번째는 “여전히”로 시작해서 확인하는 방법을 목록으로 정리해 줬다.</p>
+        <p><b>알게 된 점:</b> 내용은 같아도 고르는 단어가 매번 달라졌다. 다음 단어를 가능성으로 고르기 때문인 것 같다. 그리고 모르는 선생님 이름을 지어내지 않고 모른다고 한 점이 좋았다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="fn"><div><span class="k">1</span><b>AI 에이전트</b>: 목표를 주면 스스로 단계를 나누고 도구를 써서 일을 끝내는 AI 프로그램</div><div><span class="k">2</span><b>LLM(대규모 언어 모델)</b>: 아주 많은 글을 읽고 ‘다음 단어 맞히기’를 연습한 AI. ChatGPT, Claude, Gemini 등</div></div>
+  <div class="foot"><span>AI는 어떻게 스스로 일을 하게 되었을까</span><span>1</span></div>
+</section><section class="page">
+  <div class="mine" style="margin-top:0">
+    <div class="lbl">내 말로 정리하면</div>
+    <p>LLM은 휴대폰 키보드의 <b>‘다음 단어 추천’을 아주 크게 키운 것</b>이다. 뜻을 사람처럼 아는 게 아니라 가능성으로 고르기 때문에, 그럴듯하지만 틀린 말을 할 수도 있다.</p>
+  </div>
+  <h3>② AI도 ‘풀이’를 쓴다: 추론 모델</h3>
+  <p>요즘 AI 중에는 바로 답하지 않고 <b>풀이 과정을 먼저 쓰고 나서</b> 답하는 <b>추론 모델</b><sup class="f">3</sup>이 있다. 우리가 수학 문제를 풀 때 연습장에 풀이를 적으면 실수가 줄어드는 것과 같은 원리라고 한다.</p>
+  <h3>③ 말만 하던 AI가 일을 한다: AI 에이전트</h3>
+  <div class="row" style="align-items:center">
+    <div style="width:60mm;flex:none">
+      <svg viewBox="0 0 260 180" width="100%">
+        <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#24508f"/></marker></defs>
+        <circle cx="130" cy="96" r="58" fill="none" stroke="rgba(31,27,22,.18)"/>
+        <path d="M96,48 A58,58 0 0 1 178,62" fill="none" stroke="#24508f" stroke-width="1.6" marker-end="url(#b)"/>
+        <path d="M186,120 A58,58 0 0 1 140,154" fill="none" stroke="#24508f" stroke-width="1.6" marker-end="url(#b)"/>
+        <path d="M92,140 A58,58 0 0 1 76,74" fill="none" stroke="#24508f" stroke-width="1.6" marker-end="url(#b)"/>
+        <g font-size="11" fill="#1f1b16" text-anchor="middle">
+          <rect x="44" y="26" width="64" height="26" rx="6" fill="#fff" stroke="rgba(31,27,22,.3)"/><text x="76" y="43">생각</text>
+          <rect x="176" y="72" width="64" height="26" rx="6" fill="#fff" stroke="rgba(31,27,22,.3)"/><text x="208" y="89">행동</text>
+          <rect x="70" y="148" width="64" height="26" rx="6" fill="#fff" stroke="rgba(31,27,22,.3)"/><text x="102" y="165">관찰</text>
+          <text x="130" y="94" font-size="10" fill="#5e554a">목표를 이룰</text><text x="130" y="108" font-size="10" fill="#5e554a">때까지 반복</text>
+        </g>
+        <g font-size="8.6" fill="#7b7266"><text x="196" y="112">날씨 검색</text><text x="148" y="178">“비 올 확률 70%”</text><text x="4" y="104">우산이</text><text x="4" y="116">필요하겠다</text></g>
+      </svg>
+      <figcaption style="text-align:center">그림 2. 에이전트가 일하는 순서 (내가 그림)</figcaption>
+    </div>
+    <div class="col">
+      <p>에이전트는 <b>생각 → 행동(도구 사용) → 결과 확인</b>을 목표를 이룰 때까지 반복한다. 예를 들어 “내일 우산 챙겨야 해?”라고 하면, 날씨를 검색하고, 비 올 확률을 보고, 그다음 답을 정한다.</p>
+      <p>신기했던 건 AI는 사실 <b>글자만 쓸 수 있다</b>는 점이다. AI가 “날씨 검색”이라고 정해진 형식으로 쓰면 옆의 프로그램이 대신 실행해 준다. AI가 뇌라면 프로그램은 손과 발이다.</p>
+    </div>
+  </div>
+  <div class="mine">
+    <div class="lbl">내 말로 정리하면</div>
+    <p>로봇청소기가 벽에 부딪히면 방향을 바꾸는 것처럼, 에이전트도 <b>결과를 보고 다음 행동을 고치기</b> 때문에 ‘스스로’ 일하는 것처럼 보인다.</p>
+  </div>
+
+  <h3>④ AI와 도구를 잇는 공통 규칙: MCP</h3>
+  <div class="row">
+    <div class="col">
+      <p>예전에는 AI마다, 서비스마다 연결 방법이 달라서 도구 하나를 붙일 때마다 새로 만들어야 했다. 그래서 나온 공통 규칙이 <b>MCP</b><sup class="f">4</sup>다. 공식 문서는 MCP를 <b>“AI를 위한 USB-C 포트”</b>라고 설명한다.</p>
+      <p>예전엔 휴대폰마다 충전기가 달라서 불편했는데, USB-C로 통일되고 나서 아무 충전기나 쓸 수 있게 됐다. MCP도 이렇게 <b>규칙을 하나로 맞춰서</b> AI에 여러 도구를 쉽게 연결하려는 것이다.</p>
+    </div>
+    <div style="width:64mm;flex:none"><figure style="margin-top:0">
+        <div class="shot" style="height:36mm"><img src="img/mcp_home.png" style="width:180%;margin-left:-50%;margin-top:-26%"></div>
+        <figcaption>사진 2. MCP 공식 문서 (modelcontextprotocol.io, 2026.12 캡처)</figcaption>
+      </figure></div>
+  </div>
+  <h2><span class="n">3.</span>생활 속 적용 사례</h2>
+  <table style="margin:1mm 0 1mm">
+    <tr><th>어디에 쓰일까</th><th>예시</th><th>관련 기술</th></tr>
+    <tr><td>글쓰기·공부</td><td>휴대폰 자판 다음 단어 추천, AI 챗봇 질문</td><td>LLM</td></tr>
+    <tr><td>검색</td><td>출처를 붙여 답해 주는 AI 검색</td><td>AI 에이전트</td></tr>
+    <tr><td>프로그램 만들기</td><td>말로 설명하면 앱을 만들어 주는 코딩 AI</td><td>추론 모델, 에이전트</td></tr>
+    <tr><td>휴대폰</td><td>인터넷 없이 되는 통역, 사진 속 물체 지우기</td><td>온디바이스 AI</td></tr>
+  </table>
+  <p>내가 매일 쓰는 기능 안에 이미 조사한 기술들이 들어 있었다. 그중 두 가지를 더 자세히 살펴봤다.</p>
+  <div class="fn"><div><span class="k">3</span><b>추론 모델</b>: 답하기 전에 풀이 과정을 먼저 글로 쓰도록 훈련한 AI</div><div><span class="k">4</span><b>MCP</b>: Model Context Protocol. AI와 검색·파일·달력 같은 도구를 연결하는 공통 규칙</div></div>
+  <div class="foot"><span>AI는 어떻게 스스로 일을 하게 되었을까</span><span>2</span></div>
+</section><section class="page">
+  <h3 style="margin-top:0">사례 1. AI 검색과 코딩: AI가 틀릴 때도 있을까?</h3>
+  <p>AI 코딩 에이전트는 사람이 말로 설명하면 <b>코드 작성 → 실행 → 오류 수정</b>을 반복해서 프로그램을 만든다. 그런데 ①에서 본 것처럼 AI는 가능성으로 단어를 고르니까, 모르는 것도 아는 척할 수 있지 않을까 궁금했다. 이렇게 AI가 사실이 아닌 내용을 그럴듯하게 만들어 내는 것을 <b>환각</b><sup class="f">5</sup>이라고 한다.</p>
+  <div class="exp">
+    <div class="lbl">실험 2. 없는 책의 줄거리 물어보기</div>
+    <div class="row" style="gap:4mm;align-items:flex-start">
+      <div style="width:66mm;flex:none"><div class="shot"><img src="img/exp_book.png"></div>
+      <figcaption>사진 3. 이선 몰릭이 쓰지 않은 책 『AI와 춤을』을 물어본 화면</figcaption></div>
+      <div class="col">
+        <p class="q">방법: 『듀얼 브레인』을 쓴 이선 몰릭이 쓰지 않은 『AI와 춤을』이라는 책의 줄거리를 물어봤다.</p>
+        <p><b>결과:</b> 예상과 달리 줄거리를 지어내지 않고 <b>“확인되지 않았습니다”</b>라고 답했다. 대신 진짜 책인 『듀얼 브레인』을 알려 주고, 같은 제목의 다른 사람 책이 있다고 했다.</p>
+        <p><b>알게 된 점:</b> 답 옆에 Goodreads 같은 출처가 붙어 있었다. AI가 <b>검색이라는 도구를 쓰고 결과를 확인한 뒤</b> 답한 것 같다. ③에서 조사한 에이전트 방식이 환각을 줄여 준 것이다. 하지만 AI가 알려 준 다른 책이 진짜 있는지는 <b>내가 다시 확인해야 한다</b>고 느꼈다.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>사례 2. 인터넷 없이도 되는 AI: 온디바이스 AI</h3>
+  <p><b>온디바이스 AI</b><sup class="f">6</sup>는 AI를 <b>서버</b><sup class="f">7</sup>가 아니라 휴대폰 안에서 바로 돌리는 기술이다. 내 사진이나 대화가 밖으로 나가지 않아 <b>개인정보를 지킬 수 있고</b>, 인터넷이 없어도 쓸 수 있다. 원래 AI는 너무 커서 휴대폰에 안 들어가는데, 사진 화질을 낮춰 용량을 줄이듯 AI도 조금 덜 정확하게 저장해서 크기를 줄인다고 한다.</p>
+  <h2><span class="n">4.</span>진로와의 연계성</h2>
+  <p>나는 <b>AI를 활용해 사람들에게 필요한 서비스를 만드는 개발자</b>가 되고 싶다. 관련 직업으로는 AI 서비스 개발자, 소프트웨어 엔지니어, AI 연구원이 있고, 컴퓨터공학과에서 공부할 수 있다. 이번 탐구로 필요한 역량을 세 가지로 정리했다. <b>① AI가 어떻게 작동하는지 이해하는 힘, ② 프로그래밍으로 AI와 도구를 연결하는 힘, ③ AI가 낸 결과가 맞는지 확인하는 힘</b>이다. 실험 2처럼 AI도 확인이 필요하기 때문에 ③이 특히 중요하다고 생각한다.</p>
+
+  <h2><span class="n">5.</span>느낀 점</h2>
+  <p>처음에는 AI가 마법처럼 보였는데, 알고 보니 <b>다음 단어를 고르고, 풀이를 쓰고, 도구를 쓰고, 결과를 확인하는</b> 단계들이 모인 것이었다. 어려운 용어를 내 말로 바꿔 보면서 <b>설명할 수 없으면 아직 이해한 게 아니라는 것</b>도 알게 됐다. 또 기술이 편리해질수록 개인정보나 잘못된 정보 같은 문제도 함께 생각해야 한다고 느꼈다. 다음에는 날씨를 보고 우산을 챙기라고 알려 주는 간단한 에이전트를 직접 만들어 보고 싶다.</p>
+
+  <h2 style="font-size:9.6pt;margin-top:3mm">참고 자료</h2>
+  <div class="refs">
+    Model Context Protocol 공식 문서, modelcontextprotocol.io<br>
+    Yao, S. 외 (2022). ReAct: Synergizing Reasoning and Acting in Language Models<br>
+    McKinsey (2026). Technology Trends Outlook 2026<br>IEEE (2025). The Impact of Tech in 2026
+  </div>
+  <div class="fn"><div><span class="k">5</span><b>환각</b>: AI가 사실이 아닌 내용을 진짜처럼 지어내는 현상</div><div><span class="k">6</span><b>온디바이스 AI</b>: 인터넷에 연결하지 않고 휴대폰·노트북 안에서 직접 돌아가는 AI</div><div><span class="k">7</span><b>서버</b>: 인터넷 너머에서 계산을 대신 해 주는 큰 컴퓨터</div></div>
+  <div class="foot"><span>AI는 어떻게 스스로 일을 하게 되었을까</span><span>3</span></div>
+</section>
+</body>
+</html>
